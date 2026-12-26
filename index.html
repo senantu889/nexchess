@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXCHESS</title>
+<style>
+body {
+  margin: 0;
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h1 { color: #d4af37; letter-spacing: 4px; }
+p { color: #ccc; }
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: min(94vw, 480px);
+  margin: 25px auto;
+  border: 4px solid #d4af37;
+}
+.cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(25px, 8vw, 48px);
+  cursor: pointer;
+}
+.light { background: #eee; }
+.dark { background: #777; }
+.selected { background: #d4af37 !important; }
+button {
+  background: #d4af37;
+  color: #111;
+  border: 0;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1>NEXCHESS</h1>
+<p>THINK BEYOND THE BOARD.</p>
+<div id="board" class="board"></div>
+<button onclick="startGame()">NEW GAME</button>
+<p id="status">Pilih bidak untuk memulai.</p>
+
+<script>
+const initial = [
+"♜","♞","♝","♛","♚","♝","♞","♜",
+"♟","♟","♟","♟","♟","♟","♟","♟",
+"","","","","","","","",
+"","","","","","","","",
+"","","","","","","","",
+"","","","","","","","",
+"♙","♙","♙","♙","♙","♙","♙","♙",
+"♖","♘","♗","♕","♔","♗","♘","♖"
+];
+let pieces = [];
+let selected = -1;
+function startGame() {
+  pieces = [...initial];
+  selected = -1;
+  draw();
+  document.getElementById("status").textContent =
+    "Permainan baru dimulai. Putih jalan pertama.";
+}
+function draw() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  pieces.forEach((piece, i) => {
+    const cell = document.createElement("div");
+    cell.className = "cell " +
+      ((Math.floor(i/8)+i%8)%2===0 ? "light":"dark");
+    if (selected === i) cell.classList.add("selected");
+    cell.textContent = piece;
+    cell.onclick = () => move(i);
+    board.appendChild(cell);
+  });
+}
+function move(i) {
+  if (selected === -1) {
+    if (pieces[i]) {
+      selected = i;
+      draw();
+    }
+  } else {
+    if (i !== selected) {
+      pieces[i] = pieces[selected];
+      pieces[selected] = "";
+      document.getElementById("status").textContent =
+        "Langkah dimainkan. NEW GAME untuk mengulang.";
+    }
+    selected = -1;
+    draw();
+  }
+}
+startGame();
+</script>
+</body>
+</html>
